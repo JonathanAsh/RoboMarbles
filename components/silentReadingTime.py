@@ -27,6 +27,9 @@ class SilentReadingTime(commands.Component):
         self.alert_6_id = None
         self.alert_7_id = None
         self.alert_8_id = None
+        self.classical_sound_1_id = None
+        self.classical_sound_2_id = None
+        self.classical_sound_3_id = None
         self.librarian_mode_timer = 0
         self.current_track = None
         self.load_ids()
@@ -174,22 +177,27 @@ class SilentReadingTime(commands.Component):
             False,
         )
 
-    # Play one of three (currently) tracks in the background during 
+    # Play one of three (currently) tracks in the background during SRT, and set timer to turn off in 10 mins
     def play_classical_music(self):
-        self.current_track = random.choice(["Classical-sound-1", "Classical-sound-2", "Classical-sound-3"])
-        self.bot.obs_client.trigger_media_input_action(
+        self.current_track = random.choice([self.classical_sound_1_id, self.classical_sound_2_id, self.classical_sound_3_id])
+
+        self.bot.obs_client.set_scene_item_enabled(
+            self.alert_parent_name,
             self.current_track,
-            "OBS_WEBSOCKET_MEDIA_INPUT_ACTION_RESTART"
+            True,
         )
+
         asyncio.create_task(self.stop_music_after(self.LIBRARIAN_MODE_MAX_TIME))
 
+    # Stop music (by hiding source) once the timer finishes
     async def stop_music_after(self, seconds):
         await asyncio.sleep(seconds)
 
         if self.current_track is not None:
-            self.bot.obs_client.trigger_media_input_action(
+            self.bot.obs_client.set_scene_item_enabled(
+                self.alert_parent_name,
                 self.current_track,
-                "OBS_WEBSOCKET_MEDIA_INPUT_ACTION_STOP"
+                False,
             )
             self.current_track = None
 
@@ -212,6 +220,12 @@ class SilentReadingTime(commands.Component):
                 self.alert_7_id = item["sceneItemId"]
             elif item["sourceName"] == "SRT-alert-8":
                 self.alert_8_id = item["sceneItemId"]
+            elif item["sourceName"] == "Classical-sound-1":
+                self.classical_sound_1_id = item["sceneItemId"]
+            elif item["sourceName"] == "Classical-sound-2":
+                self.classical_sound_2_id = item["sceneItemId"]
+            elif item["sourceName"] == "Classical-sound-3":
+                self.classical_sound_3_id = item["sceneItemId"]
 
     async def delete_message(self, message_id: str):
         url = "https://api.twitch.tv/helix/moderation/chat"
