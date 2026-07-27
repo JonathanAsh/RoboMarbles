@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+import aiohttp
 
 from dotenv import load_dotenv
 from twitchio import eventsub
@@ -20,10 +21,6 @@ TWITCH_CLIENT_ID = os.getenv("TWITCH_CLIENT_ID")
 TWITCH_CLIENT_SECRET = os.getenv("TWITCH_CLIENT_SECRET")
 TWITCH_BOT_ID = os.getenv("TWITCH_BOT_ID")
 TWITCH_OWNER_ID = os.getenv("TWITCH_OWNER_ID")
-TWITCH_BOT_ACCESS_TOKEN = os.getenv("TWITCH_BOT_ACCESS_TOKEN")
-TWITCH_BOT_REFRESH_TOKEN = os.getenv("TWITCH_BOT_REFRESH_TOKEN")
-TWITCH_OWNER_ACCESS_TOKEN = os.getenv("TWITCH_OWNER_ACCESS_TOKEN")
-TWITCH_OWNER_REFRESH_TOKEN = os.getenv("TWITCH_OWNER_REFRESH_TOKEN")
 OBS_HOST = os.getenv("OBS_HOST", "localhost")
 OBS_PORT = int(os.getenv("OBS_PORT", "4455"))
 OBS_PASSWORD = os.getenv("OBS_PASSWORD")
@@ -49,9 +46,16 @@ class Bot(commands.Bot):
         )
 
     async def setup_hook(self) -> None:
-        # Two tokens, one for chat appearance as robomarbles and another for reading channel point redemptions (need to be channel owner)
-        await self.add_token(TWITCH_BOT_ACCESS_TOKEN, TWITCH_BOT_REFRESH_TOKEN)
-        await self.add_token(TWITCH_OWNER_ACCESS_TOKEN, TWITCH_OWNER_REFRESH_TOKEN)
+
+        # Get ready for fetch requests
+        self.http = aiohttp.ClientSession()
+
+        # Load the managed user tokens from .tio.tokens.json
+        await self.load_tokens()
+
+        # Make sure they're chill like that
+        for token in self.tokens.values():
+            print(f"Loaded token for user {token['user_id']}")
 
         # Load the commands from components
         await self.add_component(BasicCommands(self))
@@ -88,6 +92,93 @@ class Bot(commands.Bot):
         # Log every chat message in console
         print(f"{chatter}: {text}")
         await self.process_commands(payload)
+
+    async def close(self):
+        await self.http.close()
+        await super().close()
+
+    #  ------------------------------------------------------------------------------------------------------#
+    
+    ###---------###
+    ### HELPERS ###
+    ###---------###
+
+    def get_access_token(self, owner=False):
+        user_id = TWITCH_OWNER_ID if owner else TWITCH_BOT_ID
+        return self.tokens[str(user_id)]["token"]
+
+    def get_refresh_token(self, owner=False):
+        user_id = TWITCH_OWNER_ID if owner else TWITCH_BOT_ID
+        return self.tokens[str(user_id)]["refresh"]
+
+    def get_headers(self, owner=False):
+        return {
+            "Authorization": f"Bearer {self.get_access_token(owner)}",
+            "Client-Id": TWITCH_CLIENT_ID,
+        }
+
+    # Query activity name on twitch to get ID for setting new activity
+    async def get_game_id(self, activity_name: str):
+        url = "https://api.twitch.tv/helix/games"
+
+        params = {
+            "name": activity_name,
+        }
+
+        async with self.http.get(
+            url,
+            headers=self.get_headers(owner=True),
+            params=params,
+        ) as response:
+            if response.status != 200:
+                print(await response.text())
+                return None
+
+            data = await response.json()
+            if not data["data"]:
+                return None
+            return data["data"][0]["id"]
+
+    # Fetch request for setting stream attributes (category, title)
+    async def update_channel(self, **fields):
+        url = "https://api.twitch.tv/helix/channels"
+
+        params = {
+            "broadcaster_id": TWITCH_OWNER_ID,
+        }
+
+        async with self.http.patch(
+            url,
+            headers=self.get_headers(owner=True),
+            params=params,
+            json=fields,
+        ) as response:
+            if response.status != 204:
+                print(await response.text())
+
+    # Delete specific message in chat
+    async def delete_message(self, message_id: str):
+        url = "https://api.twitch.tv/helix/moderation/chat"
+
+        params = {
+            "broadcaster_id": TWITCH_OWNER_ID,
+            "moderator_id": TWITCH_BOT_ID,
+            "message_id": message_id,
+        }
+
+        async with self.http.delete(
+            url,
+            headers=self.get_headers(),
+            params=params,
+        ) as response:
+            if response.status != 204:
+                print(await response.text())
+
+    #  ------------------------------------------------------------------------------------------------------#
+        
+    ###--------###
+    ### THINGS ###
+    ###--------###
 
 async def main():
     async with Bot() as bot:

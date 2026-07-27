@@ -1,18 +1,8 @@
-import aiohttp
 import asyncio
 import time
 import random
-import os
 
-from dotenv import load_dotenv
 from twitchio.ext import commands
-
-load_dotenv()
-
-TWITCH_BOT_ID = os.getenv("TWITCH_BOT_ID")
-TWITCH_OWNER_ID = os.getenv("TWITCH_OWNER_ID")
-TWITCH_CLIENT_ID = os.getenv("TWITCH_CLIENT_ID")
-TWITCH_BOT_ACCESS_TOKEN = os.getenv("TWITCH_BOT_ACCESS_TOKEN")
 
 class SilentReadingTime(commands.Component):
 
@@ -90,7 +80,7 @@ class SilentReadingTime(commands.Component):
 
         # Delete message if any capitals and scold
         if text != text.lower():
-            await self.delete_message(message.id)
+            await self.bot.delete_message(message.id)
             await message.respond(f"{message.chatter.name.lower()} {random.choice(self.SHUSH_MESSAGES)} please respect silent reading time. crunch")
 
     #  ------------------------------------------------------------------------------------------------------#
@@ -226,27 +216,3 @@ class SilentReadingTime(commands.Component):
                 self.classical_sound_2_id = item["sceneItemId"]
             elif item["sourceName"] == "Classical-sound-3":
                 self.classical_sound_3_id = item["sceneItemId"]
-
-    async def delete_message(self, message_id: str):
-        url = "https://api.twitch.tv/helix/moderation/chat"
-
-        headers = {
-            "Authorization": f"Bearer {TWITCH_BOT_ACCESS_TOKEN}",
-            "Client-Id": TWITCH_CLIENT_ID,
-        }
-
-        params = {
-            "broadcaster_id": TWITCH_OWNER_ID,
-            "moderator_id": TWITCH_BOT_ID,
-            "message_id": message_id,
-        }
-
-        async with aiohttp.ClientSession() as session:
-            async with session.delete(
-                url,
-                headers=headers,
-                params=params,
-            ) as response:
-
-                if response.status != 204:
-                    print(await response.text())

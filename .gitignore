@@ -220,3 +220,4 @@ __marimo__/
 # Extra
 .tio.tokens.json
 temp.json
+token-regen.txt
