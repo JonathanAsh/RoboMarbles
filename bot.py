@@ -52,6 +52,11 @@ class Bot(commands.Bot):
 
         # Load the managed user tokens from .tio.tokens.json
         await self.load_tokens()
+        # # Call this instead if adding a new channel scope
+        # await self.add_token(
+        #     NEW_ACCESS_TOKEN,
+        #     NEW_REFRESH_TOKEN
+        # )
 
         # Make sure they're chill like that
         for token in self.tokens.values():
@@ -173,6 +178,30 @@ class Bot(commands.Bot):
         ) as response:
             if response.status != 204:
                 print(await response.text())
+
+    # Run ad break of specified time length
+    async def run_ad_break(self, length: int):
+        url = "https://api.twitch.tv/helix/channels/commercial"
+
+        body = {
+            "broadcaster_id": TWITCH_OWNER_ID,
+            "length": length,
+        }
+
+        async with self.http.post(
+            url,
+            headers=self.get_headers(owner=True),
+            json=body,
+        ) as response:
+
+            data = await response.json()
+
+            if response.status != 200:
+                print(f"Failed to start ad break ({response.status})")
+                print(data)
+                return None
+
+            return data["data"][0]
 
     #  ------------------------------------------------------------------------------------------------------#
         

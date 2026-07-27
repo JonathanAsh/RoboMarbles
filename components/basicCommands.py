@@ -62,3 +62,22 @@ class BasicCommands(commands.Component):
             ctx.send("Title is too long.")
             return
         await self.bot.update_channel(title=title)
+
+    # Run ads
+    @commands.command(name="ad")
+    @commands.is_moderator()
+    async def ad_command(self, ctx: commands.Context, length: int = 30):
+
+        valid_lengths = (30, 60, 90, 120, 150, 180)
+
+        if length not in valid_lengths:
+            await ctx.send(f"Ad length must be one of: {', '.join(map(str, valid_lengths))}")
+            return
+
+        result = await self.bot.run_ad_break(length)
+
+        if result is None:
+            print("Couldn't start an ad break. Maybe one already running?")
+            return
+
+        await ctx.send(f"📺 Starting a {result['length']}-second ad break.")
