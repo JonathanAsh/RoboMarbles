@@ -29,6 +29,12 @@ class BasicCommands(commands.Component):
     async def game_command(self, ctx):
         self.bot.obs_client.set_current_program_scene("Main View")
 
+    # Switch to Main View screen if mod or me
+    @commands.command(name="cam")
+    @commands.is_moderator()
+    async def cam_command(self, ctx):
+        self.bot.obs_client.set_current_program_scene("Fullscreen Webcam")
+
     # Display all (7tv) emotes in one message
     @commands.command(name="emotes")
     async def emotes_command(self, ctx):

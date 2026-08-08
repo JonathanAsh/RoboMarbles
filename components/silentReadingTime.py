@@ -20,6 +20,8 @@ class SilentReadingTime(commands.Component):
         self.classical_sound_1_id = None
         self.classical_sound_2_id = None
         self.classical_sound_3_id = None
+        self.timer_art_id = None
+        self.timer_widget_id = None
         self.librarian_mode_timer = 0
         self.current_track = None
         self.load_ids()
@@ -89,18 +91,16 @@ class SilentReadingTime(commands.Component):
     ### HELPERS ###
     ###---------###
 
+    # Shows scene item and triggers sound at same time
     def show_alert_box(self, id):
-        self.bot.obs_client.set_scene_item_enabled(
-            self.alert_parent_name,
-            id,
-            True,
-        )
+        self.show_SRT_scene_item(id)
         
         self.bot.obs_client.trigger_media_input_action(
             "SRT-alert-sound",
             "OBS_WEBSOCKET_MEDIA_INPUT_ACTION_RESTART"
         )
 
+    # Specific timing for alert boxes to appear
     async def show_all_alert_boxes(self):
         self.show_alert_box(self.alert_1_id)
         await asyncio.sleep(3)
@@ -118,64 +118,33 @@ class SilentReadingTime(commands.Component):
         await asyncio.sleep(0.5)
         self.show_alert_box(self.alert_8_id)
 
+    # Specific timing for alert boxes to hide
     async def hide_all_alert_boxes(self):
-        self.bot.obs_client.set_scene_item_enabled(
-            self.alert_parent_name,
-            self.alert_8_id,
-            False,
-        )
+        self.hide_SRT_scene_item(self.alert_8_id)
         await asyncio.sleep(0.8)
-        self.bot.obs_client.set_scene_item_enabled(
-            self.alert_parent_name,
-            self.alert_7_id,
-            False,
-        )
+        self.hide_SRT_scene_item(self.alert_7_id)
         await asyncio.sleep(0.4)
-        self.bot.obs_client.set_scene_item_enabled(
-            self.alert_parent_name,
-            self.alert_6_id,
-            False,
-        )
+        self.hide_SRT_scene_item(self.alert_6_id)
         await asyncio.sleep(0.2)
-        self.bot.obs_client.set_scene_item_enabled(
-            self.alert_parent_name,
-            self.alert_5_id,
-            False,
-        )
+        self.hide_SRT_scene_item(self.alert_5_id)
         await asyncio.sleep(0.2)
-        self.bot.obs_client.set_scene_item_enabled(
-            self.alert_parent_name,
-            self.alert_4_id,
-            False,
-        )
+        self.hide_SRT_scene_item(self.alert_4_id)
         await asyncio.sleep(0.1)
-        self.bot.obs_client.set_scene_item_enabled(
-            self.alert_parent_name,
-            self.alert_3_id,
-            False,
-        )
+        self.hide_SRT_scene_item(self.alert_3_id)
         await asyncio.sleep(0.1)
-        self.bot.obs_client.set_scene_item_enabled(
-            self.alert_parent_name,
-            self.alert_2_id,
-            False,
-        )
+        self.hide_SRT_scene_item(self.alert_2_id)
         await asyncio.sleep(0.1)
-        self.bot.obs_client.set_scene_item_enabled(
-            self.alert_parent_name,
-            self.alert_1_id,
-            False,
-        )
+        self.hide_SRT_scene_item(self.alert_1_id)
 
-    # Play one of three (currently) tracks in the background during SRT, and set timer to turn off in 10 mins
+    # Play one of three tracks in the background during SRT
+    # Show timer widget + art (not grouped because already in a group)
+    # Set timer to turn off in 10 mins
     def play_classical_music(self):
         self.current_track = random.choice([self.classical_sound_1_id, self.classical_sound_2_id, self.classical_sound_3_id])
 
-        self.bot.obs_client.set_scene_item_enabled(
-            self.alert_parent_name,
-            self.current_track,
-            True,
-        )
+        self.show_SRT_scene_item(self.current_track)
+        self.show_SRT_scene_item(self.timer_art_id)
+        self.show_SRT_scene_item(self.timer_widget_id)
 
         asyncio.create_task(self.stop_music_after(self.LIBRARIAN_MODE_MAX_TIME))
 
@@ -184,12 +153,29 @@ class SilentReadingTime(commands.Component):
         await asyncio.sleep(seconds)
 
         if self.current_track is not None:
-            self.bot.obs_client.set_scene_item_enabled(
-                self.alert_parent_name,
-                self.current_track,
-                False,
-            )
+            self.hide_SRT_scene_item(self.current_track)
             self.current_track = None
+
+        # Hide Timer after 3 seconds
+        await asyncio.sleep(3)
+        self.hide_SRT_scene_item(self.timer_art_id)
+        self.hide_SRT_scene_item(self.timer_widget_id)
+
+    # Shortens command to show item in OBS
+    def show_SRT_scene_item(self, id):
+        self.bot.obs_client.set_scene_item_enabled(
+            self.alert_parent_name,
+            id,
+            True,
+        )
+
+    # Shortens command to hide item in OBS
+    def hide_SRT_scene_item(self, id):
+        self.bot.obs_client.set_scene_item_enabled(
+            self.alert_parent_name,
+            id,
+            False,
+        )
 
     def load_ids(self):
         items = self.bot.obs_client.get_group_scene_item_list(self.alert_parent_name)
@@ -216,3 +202,7 @@ class SilentReadingTime(commands.Component):
                 self.classical_sound_2_id = item["sceneItemId"]
             elif item["sourceName"] == "Classical-sound-3":
                 self.classical_sound_3_id = item["sceneItemId"]
+            elif item["sourceName"] == "SRT-timer-art":
+                self.timer_art_id = item["sceneItemId"]
+            elif item["sourceName"] == "SRT-timer-widget":
+                self.timer_widget_id = item["sceneItemId"]

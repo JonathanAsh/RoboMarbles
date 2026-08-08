@@ -32,7 +32,8 @@ class ClapCommands(commands.Component):
         "ClapSound6",
         "ClapSound7",
     ]
-    
+    parent_name = "Clap Group"
+
     #  ------------------------------------------------------------------------------------------------------#
 
     ###-----------###
@@ -91,13 +92,13 @@ class ClapCommands(commands.Component):
     def show_hands_apart(self):
 
         self.bot.obs_client.set_scene_item_enabled(
-            "ClapScene",
+            self.parent_name,
             self.hands_apart_id,
             True,
         )
 
         self.bot.obs_client.set_scene_item_enabled(
-            "ClapScene",
+            self.parent_name,
             self.hands_together_id,
             False,
         )
@@ -106,13 +107,13 @@ class ClapCommands(commands.Component):
     def show_hands_together(self):
 
         self.bot.obs_client.set_scene_item_enabled(
-            "ClapScene",
+            self.parent_name,
             self.hands_apart_id,
             False,
         )
 
         self.bot.obs_client.set_scene_item_enabled(
-            "ClapScene",
+            self.parent_name,
             self.hands_together_id,
             True,
         )
@@ -120,30 +121,30 @@ class ClapCommands(commands.Component):
     # Hide hands after clapping finished
     def hide_hands(self):
         self.bot.obs_client.set_scene_item_enabled(
-            "ClapScene",
+            self.parent_name,
             self.hands_apart_id,
             False,
         )
 
         self.bot.obs_client.set_scene_item_enabled(
-            "ClapScene",
+            self.parent_name,
             self.hands_together_id,
             False,
         )
 
-    # Get clapping hand image IDs in case they change, along with ClapScene in Main View
+    # Get IDs for clapping hand images and its parent
     def load_ids(self):
 
-        # Hands ID (i think 55 and 56?)
-        items = self.bot.obs_client.get_scene_item_list("ClapScene")
+        # Hands ID
+        items = self.bot.obs_client.get_group_scene_item_list("Clap Group")
         for item in items.scene_items:
             if item["sourceName"] == "ClapApart":
                 self.hands_apart_id = item["sceneItemId"]
             elif item["sourceName"] == "ClapTogether":
                 self.hands_together_id = item["sceneItemId"]
 
-        # Clap Scene ID (i think 67?)
+        # Clap Scene ID
         items = self.bot.obs_client.get_scene_item_list("Main View")
         for item in items.scene_items:
-            if item["sourceName"] == "ClapScene":
+            if item["sourceName"] == self.parent_name:
                 self.clap_scene_id = item["sceneItemId"]

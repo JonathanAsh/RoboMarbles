@@ -14,6 +14,7 @@ from components.twitchPlays import TwitchPlays
 from components.basicCommands import BasicCommands
 from components.redemptionEvents import RedemptionEvents
 from components.silentReadingTime import SilentReadingTime
+from components.diceRoll import DiceRoll
 
 load_dotenv()
 
@@ -68,6 +69,7 @@ class Bot(commands.Bot):
         await self.add_component(TwitchPlays(self))
         await self.add_component(RedemptionEvents(self))
         await self.add_component(SilentReadingTime(self))
+        await self.add_component(DiceRoll(self))
 
         # Watch every chat message
         await self.subscribe_websocket(
