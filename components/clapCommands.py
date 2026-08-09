@@ -19,8 +19,8 @@ class ClapCommands(commands.Component):
     ###-----------###
 
     claps = 0
-    min_claps = 3
-    max_claps = 7
+    min_claps = 5
+    max_claps = 8
     clap_running = False
     last_clap_sound = ""
     clap_sounds = [
