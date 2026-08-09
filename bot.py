@@ -104,7 +104,7 @@ class Bot(commands.Bot):
         await self.http.close()
         await super().close()
 
-    #  ------------------------------------------------------------------------------------------------------#
+    #------------------------------------------------------------------------------------------------------#
     
     ###---------###
     ### HELPERS ###
@@ -205,7 +205,14 @@ class Bot(commands.Bot):
 
             return data["data"][0]
 
-    #  ------------------------------------------------------------------------------------------------------#
+    # Handle errors for failed commands gracefully
+    async def event_command_error(self, payload, exception):
+        if isinstance(exception, commands.CommandCheckFailure):
+            return
+
+        print(f"Command error: {exception}")
+
+    #------------------------------------------------------------------------------------------------------#
         
     ###--------###
     ### THINGS ###

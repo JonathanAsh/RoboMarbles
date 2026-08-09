@@ -41,7 +41,7 @@ class SilentReadingTime(commands.Component):
         "has been relocated to the children's section as they cannot behave.",
     ]
 
-    #  ------------------------------------------------------------------------------------------------------#
+    #------------------------------------------------------------------------------------------------------#
 
     ###-----------###
     ### LISTENERS ###
@@ -85,7 +85,7 @@ class SilentReadingTime(commands.Component):
             await self.bot.delete_message(message.id)
             await message.respond(f"{message.chatter.name.lower()} {random.choice(self.SHUSH_MESSAGES)} please respect silent reading time. crunch")
 
-    #  ------------------------------------------------------------------------------------------------------#
+    #------------------------------------------------------------------------------------------------------#
 
     ###---------###
     ### HELPERS ###
