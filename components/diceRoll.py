@@ -9,6 +9,7 @@ class DiceRoll(commands.Component):
         self.bot = bot
         self.dice_roll_group_id = None
         self.dice_queue = asyncio.Queue()
+        self.last_roll = None
         self.load_ids()
 
     #------------------------------------------------------------------------------------------------------#
@@ -55,12 +56,15 @@ class DiceRoll(commands.Component):
 
     # Roll the dice and display on screen
     async def roll_dice(self, username):
-        print(f"Rolling D20 for {username}")
 
         # Pre-roll the die to get the result for nat 1/20 detection capability
         roll_result = random.randint(1, 20)
         print(f"{username} rolled a {roll_result}!")
         url = f"https://dice.bee.ac/?shadows=0&resulthex=FFFFFF&labelhex=FFFFFF&dicescale=1.2&d=1d20@{roll_result}&roll"
+
+        # Check for double nat 20
+        if self.last_roll == 20 and roll_result == 20:
+            print("holy potatoes and beans")
 
         # Change the browser source url appropriately
         self.bot.obs_client.set_input_settings(
@@ -83,6 +87,7 @@ class DiceRoll(commands.Component):
             self.dice_roll_group_id,
             False
         )
+        self.last_roll = roll_result
         await asyncio.sleep(2)
 
     # Get dice roll group to show/hide

@@ -222,4 +222,4 @@ if __name__ == "__main__":
     try:
         asyncio.run(main())
     except KeyboardInterrupt:
-        print("\nRobomarbles was arrested on the spot.")
+        print("\nRobomarbles was arrested on the spot.\n")
