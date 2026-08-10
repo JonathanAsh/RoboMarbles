@@ -60,7 +60,7 @@ class DiceRoll(commands.Component):
         # Pre-roll the die to get the result for nat 1/20 detection capability
         roll_result = random.randint(1, 20)
         print(f"{username} rolled a {roll_result}!")
-        url = f"https://dice.bee.ac/?shadows=0&resulthex=FFFFFF&labelhex=FFFFFF&dicescale=1.2&d=1d20@{roll_result}&roll"
+        url = f"https://dice.bee.ac/?shadows=0&resulthex=FFFFFF&resultbghex=00000000&resultsize=80&labelhex=FFFFFF&dicescale=1.2&d=1d20@{roll_result}&roll"
 
         # Check for double nat 20
         if self.last_roll == 20 and roll_result == 20:
