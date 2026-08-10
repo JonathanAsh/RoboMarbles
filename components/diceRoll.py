@@ -59,7 +59,7 @@ class DiceRoll(commands.Component):
 
         # Pre-roll the die to get the result for nat 1/20 detection capability
         roll_result = random.randint(1, 20)
-        print(f"{username} rolled a {roll_result}!")
+        print(f"{username} rolled a {roll_result}")
         url = f"https://dice.bee.ac/?shadows=0&resulthex=FFFFFF&resultbghex=00000000&resultsize=80&labelhex=FFFFFF&dicescale=1.2&d=1d20@{roll_result}&roll"
 
         # Check for double nat 20
@@ -74,7 +74,7 @@ class DiceRoll(commands.Component):
             },
             True
         )
-        
+
         # Show dice roll browser source + sound for 7.5 seconds, then hide again (plus delay to allow page to reset for queue)
         self.bot.obs_client.set_scene_item_enabled(
             "Overlay Scene",
@@ -88,7 +88,7 @@ class DiceRoll(commands.Component):
             False
         )
         self.last_roll = roll_result
-        await asyncio.sleep(2)
+        await asyncio.sleep(1.5)
 
     # Get dice roll group to show/hide
     def load_ids(self):
