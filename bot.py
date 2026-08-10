@@ -26,10 +26,6 @@ OBS_HOST = os.getenv("OBS_HOST", "localhost")
 OBS_PORT = int(os.getenv("OBS_PORT", "4455"))
 OBS_PASSWORD = os.getenv("OBS_PASSWORD")
 
-# TODO: make twitch plays pokemon thingy, which needs:
-#         - make new channel point redemption for blocking my input (?)
-#         - read chat inputs and input them via python
-
 class Bot(commands.Bot):
     def __init__(self):
         super().__init__(
@@ -223,4 +219,7 @@ async def main():
         await bot.start()
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    try:
+        asyncio.run(main())
+    except KeyboardInterrupt:
+        print("\nRobomarbles was arrested on the spot.")

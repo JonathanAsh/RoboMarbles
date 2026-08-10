@@ -15,6 +15,8 @@ class TwitchPlays(commands.Component):
     ### COMMANDS ###
     ###----------###
 
+    # TODO: channel point reward to block my input for a short time? 10-20s maybe
+
     # Let chat use keyboard + mouse inputs with commands
     # Currently there is spacebar, WASD, and the left mouse button
     # May need to impose limits on this later.

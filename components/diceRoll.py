@@ -1,4 +1,5 @@
 import asyncio
+import random
 
 from twitchio.ext import commands
 
@@ -52,15 +53,31 @@ class DiceRoll(commands.Component):
             except asyncio.CancelledError:
                 pass
 
-    # Show dice roll browser source + sound for 6 seconds, then hide again (plus delay to allow page to reset)
+    # Roll the dice and display on screen
     async def roll_dice(self, username):
         print(f"Rolling D20 for {username}")
+
+        # Pre-roll the die to get the result for nat 1/20 detection capability
+        roll_result = random.randint(1, 20)
+        print(f"{username} rolled a {roll_result}!")
+        url = f"https://dice.bee.ac/?shadows=0&resulthex=FFFFFF&labelhex=FFFFFF&dicescale=1.2&d=1d20@{roll_result}&roll"
+
+        # Change the browser source url appropriately
+        self.bot.obs_client.set_input_settings(
+            "Dice Roll",
+            {
+                "url": url
+            },
+            True
+        )
+        
+        # Show dice roll browser source + sound for 7.5 seconds, then hide again (plus delay to allow page to reset for queue)
         self.bot.obs_client.set_scene_item_enabled(
             "Overlay Scene",
             self.dice_roll_group_id,
             True
         )
-        await asyncio.sleep(6)
+        await asyncio.sleep(7.5)
         self.bot.obs_client.set_scene_item_enabled(
             "Overlay Scene",
             self.dice_roll_group_id,

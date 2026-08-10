@@ -41,8 +41,8 @@ class ClapCommands(commands.Component):
     ###-----------###
 
     # Let chat control a Tomodachi Life style pair of clapping hands.
-    # The more people who type !clap, the longer it will clap for.
     # Listen for the Clap channel point redemption and play the clap
+    # Claps redeemed close enough to each other will extend the clapping seamlessly (i hope)
     @commands.Component.listener()
     async def event_custom_redemption_add(self, payload):
         if payload.reward.title == "Clap":
