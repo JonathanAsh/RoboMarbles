@@ -9,7 +9,6 @@ class ClapCommands(commands.Component):
         self.bot = bot
         self.hands_apart_id = None
         self.hands_together_id = None
-        self.clap_scene_id = None
         self.load_ids()
 
     #------------------------------------------------------------------------------------------------------#
@@ -142,9 +141,3 @@ class ClapCommands(commands.Component):
                 self.hands_apart_id = item["sceneItemId"]
             elif item["sourceName"] == "ClapTogether":
                 self.hands_together_id = item["sceneItemId"]
-
-        # Clap Scene ID
-        items = self.bot.obs_client.get_scene_item_list("Main View")
-        for item in items.scene_items:
-            if item["sourceName"] == self.parent_name:
-                self.clap_scene_id = item["sceneItemId"]
