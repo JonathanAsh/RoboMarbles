@@ -57,23 +57,24 @@ class RedemptionEvents(commands.Component):
     ###-------------------###
 
     async def add_stimulation(self):
-
-        # Add to the count
         self.stimulation_count += 1
         print(f"Stimulation count: {self.stimulation_count}")
 
-        # Don't activate more than the max
+        # If all 5 stimulation slots are already occupied, this redemption just goes into the backlog.
         if len(self.active_stimulations) >= 5:
             return
 
-        # Pick something that isn't already active and add to active list
+        await self.activate_random_stimulation()
+
+    async def activate_random_stimulation(self):
+        # Pick something that isn't already active
         available = self.stimulation_choices - self.active_stimulations
         if not available:
             return
         stimulation = random.choice(list(available))
         self.active_stimulations.add(stimulation)
 
-        # Display stimulation
+        # Display it
         self.show_stimulation(stimulation)
 
         # Start its 30 minute timer
@@ -90,16 +91,15 @@ class RedemptionEvents(commands.Component):
         self.stimulation_count -= 1
         print(f"Stimulation count: {self.stimulation_count}")
 
-        # If extra stimulations have been redeemed, keep them active
+        # If we're still at 5 or more outstanding stimulation redemptions, keep all 5 active.
         if self.stimulation_count >= 5:
             return
 
-        # Otherwise, hide one random active stimulation
+        # Hide a random active stimulation
         if self.active_stimulations:
             stimulation = random.choice(
                 list(self.active_stimulations)
             )
-
             self.hide_stimulation(stimulation)
             self.active_stimulations.remove(stimulation)
 
@@ -112,21 +112,24 @@ class RedemptionEvents(commands.Component):
         try:
             await asyncio.sleep(30 * 60)
 
-            # Timer has expired
-            if stimulation in self.active_stimulations:
+            if stimulation not in self.active_stimulations:
+                return
 
-                print(f"Stimulation expired: {stimulation}")
+            # Hide the expired stimulation
+            self.hide_stimulation(stimulation)
+            self.active_stimulations.remove(stimulation)
+            self.stimulation_timers.pop(stimulation, None)
 
-                self.hide_stimulation(stimulation)
-                self.active_stimulations.remove(stimulation)
-                self.stimulation_timers.pop(stimulation, None)
+            # The expired stimulation is consumed
+            if self.stimulation_count > 0:
+                self.stimulation_count -= 1
 
-                # One stimulation has effectively expired
-                if self.stimulation_count > 0:
-                    self.stimulation_count -= 1
+            # If there's a backlog, immediately replace it
+            if self.stimulation_count > len(self.active_stimulations):
+                await self.activate_random_stimulation()
 
+        # Don't worry about this error, just the timer cancelling
         except asyncio.CancelledError:
-            # Timer was cancelled because "I require calm" was redeemed
             pass
 
     #------------------------------------------------------------------------------------------------------#
