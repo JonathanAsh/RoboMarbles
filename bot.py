@@ -15,6 +15,7 @@ from components.basicCommands import BasicCommands
 from components.redemptionEvents import RedemptionEvents
 from components.silentReadingTime import SilentReadingTime
 from components.diceRoll import DiceRoll
+from components.soundEffects import SoundEffects
 
 load_dotenv()
 
@@ -66,6 +67,7 @@ class Bot(commands.Bot):
         await self.add_component(RedemptionEvents(self))
         await self.add_component(SilentReadingTime(self))
         await self.add_component(DiceRoll(self))
+        await self.add_component(SoundEffects(self))
 
         # Watch every chat message
         await self.subscribe_websocket(
@@ -202,11 +204,10 @@ class Bot(commands.Bot):
             return data["data"][0]
 
     # Handle errors for failed commands gracefully
-    async def event_command_error(self, payload, exception):
-        if isinstance(exception, commands.CommandCheckFailure):
-            return
+    async def event_command_error(self, payload):
+        exception = payload.exception
 
-        print(f"Command error: {exception}")
+        print(f"Command error: {type(exception).__name__}: {exception}")
 
     #------------------------------------------------------------------------------------------------------#
         

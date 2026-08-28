@@ -17,6 +17,7 @@ class ClapCommands(commands.Component):
     ### VARIABLES ###
     ###-----------###
 
+    # Should these all be self.blahblah?
     claps = 0
     min_claps = 5
     max_claps = 8
