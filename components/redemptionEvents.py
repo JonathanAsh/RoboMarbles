@@ -9,3 +9,5 @@ class RedemptionEvents(commands.Component):
     @commands.Component.listener()
     async def event_custom_redemption_add(self, payload):
         print(f"{payload.user.name} redeemed {payload.reward.title}")
+
+    # TODO: add DVD bouncing logo and stimulation thingies in here

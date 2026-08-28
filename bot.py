@@ -1,9 +1,10 @@
-from __future__ import annotations
-
 import asyncio
 import os
 import aiohttp
+import json
+import shutil
 
+from pathlib import Path
 from dotenv import load_dotenv
 from twitchio import eventsub
 from twitchio.ext import commands
@@ -44,6 +45,9 @@ class Bot(commands.Bot):
         )
 
     async def setup_hook(self) -> None:
+
+        # Load list
+        generate_emote_list()
 
         # Get ready for fetch requests
         self.http = aiohttp.ClientSession()
@@ -214,6 +218,55 @@ class Bot(commands.Bot):
     ###--------###
     ### THINGS ###
     ###--------###
+
+# Create list of file names based on whats in the emotes folder
+# (used for DVD bouncing logo)
+def generate_emote_list():
+    # Original emotes
+    emote_folder = Path(
+        r"C:\Users\jonst\OneDrive\Pictures\twitch stream\emotes"
+    )
+
+    # Where the Browser Source can access them
+    browser_emote_folder = Path(
+        r"C:\Users\jonst\code\RoboMarbles\browser\dvd\emotes"
+    )
+
+    # Generated JS file
+    output_file = Path(
+        r"C:\Users\jonst\code\RoboMarbles\browser\dvd\emotes.js"
+    )
+
+    # Make sure the destination exists
+    browser_emote_folder.mkdir(parents=True, exist_ok=True)
+
+    # Find all PNGs in the original folder
+    pngs = [
+        file
+        for file in emote_folder.iterdir()
+        if file.is_file() and file.suffix.lower() == ".png"
+    ]
+
+    # Copy/update the PNGs
+    for png in pngs:
+        shutil.copy2(
+            png,
+            browser_emote_folder / png.name
+        )
+
+    # Generate paths for the Browser Source
+    image_paths = [
+        f"emotes/{png.name}"
+        for png in pngs
+    ]
+
+    # Generate emotes.js
+    with open(output_file, "w", encoding="utf-8") as f:
+        f.write("const images = ")
+        json.dump(image_paths, f)
+        f.write(";")
+
+    print(f"Copied {len(pngs)} emotes and generated emote list.")
 
 async def main():
     async with Bot() as bot:

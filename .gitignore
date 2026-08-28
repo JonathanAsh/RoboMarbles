@@ -221,3 +221,4 @@ __marimo__/
 .tio.tokens.json
 temp.json
 token-regen.txt
+*.png

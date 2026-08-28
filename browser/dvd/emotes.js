@@ -1,0 +1,1 @@
+const images = ["emotes/duckbert_angry_square.png", "emotes/duckbert_blushing_square.png", "emotes/duckbert_boom_square.png", "emotes/duckbert_cowboy_square.png", "emotes/duckbert_despair_square.png", "emotes/duckbert_heart-eyes_square.png", "emotes/duckbert_heart_square.png", "emotes/duckbert_pooping_square.png", "emotes/duckbert_saluting_square.png", "emotes/scary.png"];
