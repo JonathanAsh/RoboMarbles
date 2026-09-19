@@ -87,3 +87,18 @@ class BasicCommands(commands.Component):
             return
 
         await ctx.send(f"📺 Starting a {result['length']}-second ad break.")
+
+    # Posts link for donation stream (will disable later)
+    @commands.command(name="donate")
+    async def donate_command(self, ctx):
+        await ctx.send("Donate via https://gofund.me/4ecf0d4c3")
+        
+    # Posts incentives for donation stream (will disable later)
+    @commands.command(name="incentives")
+    async def incentives_command(self, ctx):
+        await ctx.send(f"Incentives are as follows: "
+                       f"Every dollar donated = 1 pushup, "
+                       f"USD$25 = Themed Duckbert drawing, "
+                       f"USD$200 total = Future Spooky Stream, "
+                       f"and the Top Donator gets Executive Producer rights for a stream!"
+        )
