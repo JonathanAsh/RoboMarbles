@@ -17,6 +17,7 @@ from components.redemptionEvents import RedemptionEvents
 from components.silentReadingTime import SilentReadingTime
 from components.diceRoll import DiceRoll
 from components.soundEffects import SoundEffects
+from components.timer import Timer
 
 load_dotenv()
 
@@ -72,6 +73,7 @@ class Bot(commands.Bot):
         await self.add_component(SilentReadingTime(self))
         await self.add_component(DiceRoll(self))
         await self.add_component(SoundEffects(self))
+        await self.add_component(Timer(self))
 
         # Watch every chat message
         await self.subscribe_websocket(

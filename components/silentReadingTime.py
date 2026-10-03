@@ -204,5 +204,5 @@ class SilentReadingTime(commands.Component):
                 self.classical_sound_3_id = item["sceneItemId"]
             elif item["sourceName"] == "SRT-timer-art":
                 self.timer_art_id = item["sceneItemId"]
-            elif item["sourceName"] == "SRT-timer-widget":
+            elif item["sourceName"] == "Timer Widget":
                 self.timer_widget_id = item["sceneItemId"]

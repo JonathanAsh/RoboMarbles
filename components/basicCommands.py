@@ -4,6 +4,12 @@ class BasicCommands(commands.Component):
 
     def __init__(self, bot):
         self.bot = bot
+        self.timer_task = None
+        self.timer_duration = 0
+
+        self.timer_scene = "Main View"
+        self.timer_group = "Chat Box"
+        self.timer_source = "Timer Browser"
     
     #------------------------------------------------------------------------------------------------------#
 
@@ -88,12 +94,18 @@ class BasicCommands(commands.Component):
 
         await ctx.send(f"📺 Starting a {result['length']}-second ad break.")
 
-    # # Posts link for donation stream (will disable later)
+    #------------------------------------------------------------------------------------------------------#
+    
+    ###-----------###
+    ### TEMPORARY ###
+    ###-----------###
+    
+    # # Posts link for donation stream
     # @commands.command(name="donate")
     # async def donate_command(self, ctx):
     #     await ctx.send("Donate via https://gofund.me/4ecf0d4c3, 100% of the proceeds go to the foundation.")       
      
-    # # Posts incentives for donation stream (will disable later)
+    # # Posts incentives for donation stream
     # @commands.command(name="incentives")
     # async def incentives_command(self, ctx):
     #     await ctx.send(f"Incentives are as follows: "
