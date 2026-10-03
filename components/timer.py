@@ -91,13 +91,6 @@ class Timer(commands.Component):
             print("Timer finished.")
 
         except asyncio.CancelledError:
-            # Previous timer was replaced, so hide current one to be replaced
-            self.bot.obs_client.set_scene_item_enabled(
-                self.timer_group,
-                self.timer_widget_id,
-                False
-            )
-
             raise
 
     # Shortens command to show item in OBS
