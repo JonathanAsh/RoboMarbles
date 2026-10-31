@@ -44,7 +44,7 @@ class BasicCommands(commands.Component):
     # Display all (7tv) emotes in one message
     @commands.command(name="emotes")
     async def emotes_command(self, ctx):
-        await ctx.send("GIGACHAD NOOOO catJAM catKISS OMEGALUL donowall modCheck SUSSY KEKW LETSGO RAGEY Pog classic HUH WHAT ICANT LETHIMCOOK Nerd D: CAUGHT Jigglin YesYes Amogus hi happie AAAA NOTED veryCat Kissahomie Cinema MODS monkaS crunch POGGIES plink PauseChamp Sadge")
+        await ctx.send("GIGACHAD NOOOO catJAM catKISS OMEGALUL donowall modCheck SUSSY KEKW LETSGO RAGEY Pog classic HUH WHAT ICANT LETHIMCOOK Nerd D: CAUGHT Jigglin YesYes Amogus hi happie AAAA NOTED veryCat Kissahomie Cinema MODS monkaS crunch POGGIES plink PauseChamp Sadge marble98Cowboy marble98Mad marble98Sad marble98Heart marble98Salute")
     
     # Posts link to the discord
     @commands.command(name="discord")

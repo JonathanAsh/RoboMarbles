@@ -8,6 +8,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from twitchio import eventsub
 from twitchio.ext import commands
+from datetime import datetime
 import obsws_python as obs
 
 from components.clapCommands import ClapCommands
@@ -99,9 +100,10 @@ class Bot(commands.Bot):
     async def event_message(self, payload):
         chatter = payload.chatter.name
         text = payload.text
+        time = datetime.now().strftime("%H:%M:%S")
         
-        # Log every chat message in console
-        print(f"{chatter}: {text}")
+        # Log every chat message in console with timestamp
+        print(f"[{time}] {chatter}: {text}")
         await self.process_commands(payload)
 
     async def close(self):

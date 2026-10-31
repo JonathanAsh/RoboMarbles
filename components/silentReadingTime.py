@@ -26,7 +26,7 @@ class SilentReadingTime(commands.Component):
         self.current_track = None
         self.load_ids()
 
-    LIBRARIAN_MODE_MAX_TIME = 600 # 10 minute timer for silent reading
+    LIBRARIAN_MODE_MAX_TIME = 300 # 5 minute timer for silent reading
     EMOTES = [
         "marble98Shh",
         "marble98LOL",
@@ -138,13 +138,25 @@ class SilentReadingTime(commands.Component):
 
     # Play one of three tracks in the background during SRT
     # Show timer widget + art (not grouped because already in a group)
-    # Set timer to turn off in 10 mins
+    # Hide stimulation stuff for the time
+    # Set timer to turn off in 5 mins
     def play_classical_music(self):
         self.current_track = random.choice([self.classical_sound_1_id, self.classical_sound_2_id, self.classical_sound_3_id])
 
         self.show_scene_item(self.current_track)
         self.show_scene_item(self.timer_art_id)
+
+        # Make sure timer runs for 5 minutes
+        self.bot.obs_client.set_input_settings(
+            self.timer_widget_id,
+            {
+                "url": f"file:///C:/Users/jonst/code/RoboMarbles/browser/timer/timer.html?duration=300"
+            },
+            True
+        )
         self.show_scene_item(self.timer_widget_id)
+
+        self.hide_scene_item(self.stimulation_id)
 
         asyncio.create_task(self.stop_music_after(self.LIBRARIAN_MODE_MAX_TIME))
 
@@ -160,6 +172,7 @@ class SilentReadingTime(commands.Component):
         await asyncio.sleep(3)
         self.hide_scene_item(self.timer_art_id)
         self.hide_scene_item(self.timer_widget_id)
+        self.show_scene_item(self.stimulation_id)
 
     # Shortens command to show item in OBS
     def show_scene_item(self, id):
@@ -206,3 +219,8 @@ class SilentReadingTime(commands.Component):
                 self.timer_art_id = item["sceneItemId"]
             elif item["sourceName"] == "Timer Widget":
                 self.timer_widget_id = item["sceneItemId"]
+
+        items = self.bot.obs_client.get_scene_item_list("Overlay Scene")
+        for item in items.scene_items:
+            if item["sourceName"] == "Stimulation":
+                self.stimulation_id = item["sceneItemId"]
