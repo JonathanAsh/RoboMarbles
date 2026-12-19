@@ -44,7 +44,7 @@ class BasicCommands(commands.Component):
     # Display all (7tv) emotes in one message
     @commands.command(name="emotes")
     async def emotes_command(self, ctx):
-        await ctx.send("GIGACHAD NOOOO catJAM catKISS OMEGALUL donowall modCheck SUSSY KEKW LETSGO RAGEY Pog classic HUH WHAT ICANT LETHIMCOOK Nerd D: CAUGHT Jigglin YesYes Amogus hi happie AAAA NOTED veryCat Kissahomie Cinema MODS monkaS crunch POGGIES plink PauseChamp Sadge marble98Cowboy marble98Mad marble98Sad marble98Heart marble98Salute cow milk")
+        await ctx.send("GIGACHAD NOOOO catJAM catKISS OMEGALUL donowall modCheck SUSSY KEKW LETSGO RAGEY Pog classic HUH WHAT ICANT LETHIMCOOK Nerd D: CAUGHT Jigglin YesYes Amogus hi happie AAAA NOTED veryCat Kissahomie Cinema MODS monkaS crunch POGGIES plink PauseChamp Sadge marble98Cowboy marble98Mad marble98Sad marble98Heart marble98Salute cow milk spooky scary Skeleton Ghost")
     
     # Posts link to the discord
     @commands.command(name="discord")
@@ -100,11 +100,16 @@ class BasicCommands(commands.Component):
     ### TEMPORARY ###
     ###-----------###
     
-    # # Posts link for donation stream
-    # @commands.command(name="donate")
-    # async def donate_command(self, ctx):
-    #     await ctx.send("Donate via https://gofund.me/4ecf0d4c3, 100% of the proceeds go to the foundation.")       
-     
+    # Posts a link to the Charity listed
+    @commands.command(name="charity")
+    async def donate_command(self, ctx):
+      await ctx.send("Donate via Twitch, I will convert everything afterwards and donate it all rounded up to the nearest NZD$15 to https://www.animalsanctuary.co.nz/donate to support animals!")
+    
+    # Posts link for donation stream
+    @commands.command(name="donate")
+    async def donate_command(self, ctx):
+      await ctx.send("Donate via Twitch, I will convert everything afterwards and donate it all rounded up to the nearest NZD$15 to https://www.animalsanctuary.co.nz/donate to support animals!")
+    
     # # Posts incentives for donation stream
     # @commands.command(name="incentives")
     # async def incentives_command(self, ctx):
